@@ -1,0 +1,9 @@
+---
+- hosts: "{{ hosts }}"
+  gather_facts: false
+  vars_files:
+    - "{{ var }}"
+
+  tasks:
+    - name: "{{ name }}"
+      script: "{{ content }}"

@@ -1,0 +1,14 @@
+{
+  "by": "relation",
+  "modelId": 25,
+  "ipType": "key_1615882281524",
+  "ids": [1310, 1311, 1312],
+  "attributes": [{
+    "key": "key_1615118390756",
+    "value": "hz-yw-devops-199-155-185"
+  }, {
+    "key": "model_id",
+    "value": 10
+  }],
+  "relations": [3, 18]
+}

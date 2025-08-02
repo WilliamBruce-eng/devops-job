@@ -1,0 +1,4 @@
+ansible_user: root
+content: 38b0b7b0bc31fba82254a816f2b45419 xzzxxzxz
+hosts: idevops
+name: python脚本 - 2021/05/16 13:51:27

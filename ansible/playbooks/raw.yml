@@ -1,0 +1,7 @@
+---
+- hosts: "{{ hosts }}"
+  gather_facts: false
+
+  tasks:
+    - name: "{{ name }}"
+      raw: "{{ content }}"

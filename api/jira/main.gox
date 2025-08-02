@@ -1,0 +1,140 @@
+package main
+
+import (
+	"fmt"
+
+	gojira "github.com/andygrunwald/go-jira"
+)
+
+func main() {
+	tp := gojira.BearerAuthTransport{
+		Token: "",
+	}
+	client, _ := gojira.NewClient(tp.Client(), "http://jira.boulderaitech.com")
+
+	issueKey := "EIMOS-536"
+	// 获取所有项目列表
+	/* projectList, _, err := client.Project.GetList()
+	if err != nil {
+		fmt.Println("err", err)
+	}
+	fmt.Println(projectList)
+	for _, project := range *projectList {
+		fmt.Println("项目名称:", project.Name, project.IssueTypes)
+	} */
+
+	// 获取Issue列表
+	/* jql := "Status NOT IN (Resolved)"
+	fmt.Printf("Usecase: Running a JQL query '%s'\n", jql)
+	issues, err := GetAllIssues(client, jql)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(issues)
+	for _, issue := range issues {
+		fmt.Println(issue)
+		data, _, err := client.Issue.Get(issue.Key, nil)
+		if err != nil {
+			fmt.Println("err", err)
+		}
+		printlnIssue(client, data)
+	} */
+
+	// 更新
+	/* i := &gojira.Issue{
+		Key: issueKey,
+		Fields: &gojira.IssueFields{
+			Description: time.Now().Format("2006-01-02 15:04:05"),
+		},
+	}
+	_, _, err = client.Issue.Update(i)
+	if err != nil {
+		fmt.Println("err", err)
+	} */
+
+	// 更新状态
+	// client.Issue.DoTransition(issueKey, "21")
+
+	issue, _, err := client.Issue.Get(issueKey, nil)
+	if err != nil {
+		fmt.Println("err", err)
+	}
+	// fmt.Println("Issue:", issue)
+	// fmt.Println("Fields:", issue.Fields)
+
+	// GetTransitions
+	transitions, _, err := client.Issue.GetTransitions(issue.ID)
+	if err != nil {
+		fmt.Println("err", err)
+	}
+	fmt.Println("Transitions:", transitions)
+	for _, transition := range transitions {
+		fmt.Println("TransitionID:", transition.ID)
+	}
+
+	// 所有状态
+	/* statuses, _, _ := client.Status.GetAllStatuses()
+	fmt.Println("状态:")
+	for _, status := range statuses {
+		fmt.Println(status.Name, status.Description)
+	} */
+
+	printlnIssue(client, issue)
+
+	fmt.Println("\n子任务:")
+	for _, task := range issue.Fields.Subtasks {
+		issueTask, _, err := client.Issue.Get(task.Key, nil)
+		if err != nil {
+			fmt.Println("err", err)
+		}
+
+		printlnIssue(client, issueTask)
+	}
+}
+
+func printlnIssue(client *gojira.Client, issue *gojira.Issue) {
+	// 自定义字段
+	customFields, _, err := client.Issue.GetCustomFields(issue.ID)
+	if err != nil {
+		fmt.Println("err", err)
+	}
+	// fmt.Println("CustomFields:", customFields)
+
+	/* jiraClient, _ := gojira.NewClient(nil, "https://issues.apache.org/jira/")
+	issue, _, _ := jiraClient.Issue.Get("MESOS-3325", nil) */
+
+	// 修复版本
+	var versions []string
+	for _, version := range issue.Fields.FixVersions {
+		versions = append(versions, version.Name)
+	}
+	// 模块
+	var components []string
+	for _, component := range issue.Fields.Components {
+		// 获取模块详情
+		projComp, _, _ := client.Component.Get(component.ID, nil)
+		components = append(components, component.Name+": "+projComp.Lead.DisplayName)
+	}
+	// 创建、更新时间
+	created, _ := issue.Fields.Created.MarshalJSON()
+	updated, _ := issue.Fields.Updated.MarshalJSON()
+
+	fmt.Println("ID:", issue.ID)
+	fmt.Println("KEY:", issue.Key)
+	fmt.Println("概要:", issue.Fields.Summary)
+	fmt.Printf("类型: %s\n", issue.Fields.Type.Name)
+	fmt.Printf("状态: %v\n", issue.Fields.Status.Name)
+	fmt.Printf("优先级: %s\n", issue.Fields.Priority.Name)
+	fmt.Println("修复版本:", versions)
+	fmt.Println("模块:", components)
+	fmt.Println("标签:", issue.Fields.Labels)
+	fmt.Println("重要级:", customFields["customfield_10203"])
+	fmt.Println("描述:", issue.Fields.Description)
+	fmt.Println("创建人:", issue.Fields.Creator.DisplayName)
+	fmt.Println("经办人:", issue.Fields.Assignee)
+	fmt.Println("报告人:", issue.Fields.Reporter.DisplayName)
+	fmt.Println("创建日期:", string(created))
+	fmt.Println("更新日期:", string(updated))
+}
+
+

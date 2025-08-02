@@ -1,0 +1,14 @@
+package main
+
+import (
+	"github.com/CatchZeng/dingtalk"
+)
+
+func main() {
+	accessToken := "fa80f398cc918246f33c453723e26c63ecb2935f8a774c6631f7e9cb46fc3709"
+	secret := "SECd4fd5b56e01f6151319ebc9f4ab6ffa9ec8b39102e38ba37b1eb8fe18228c4e4"
+	client := dingtalk.NewClient(accessToken, secret)
+
+	msg := dingtalk.NewTextMessage().SetContent("测试文本&at 某个人").SetAt([]string{"177010xxx60"}, false)
+	client.Send(msg)
+}
